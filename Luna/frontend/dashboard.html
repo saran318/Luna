@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luna - Home</title>
+    <link rel="icon" href="images/luna-logo.svg" type="image/svg+xml">
+    <link rel="shortcut icon" href="images/luna-logo.svg" type="image/svg+xml">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <style>
+        .dashboard-content { max-width: 1000px; margin: 0 auto; width: 100%; position: relative; }
+        .hero-banner {
+            background: var(--text-main);
+            border-radius: var(--border-radius-lg); padding: 50px 40px; color: var(--white);
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: var(--shadow-soft); margin-bottom: 40px;
+            animation: floatFade 0.5s ease forwards; position: relative; overflow: hidden;
+        }
+        .hero-banner::after { content: ''; position: absolute; right: -50px; top: -50px; width: 250px; height: 250px; background: rgba(188,226,241,0.15); border-radius: 50%; filter: blur(40px); }
+        .hero-banner-text { position: relative; z-index: 2; }
+        .hero-banner h1 { font-size: 38px; margin-bottom: 12px; font-weight: 600; }
+        .hero-banner p { font-size: 16px; opacity: 0.85; margin-bottom: 24px; max-width: 400px; line-height: 1.5; font-weight: 300; }
+        .hero-banner .btn-primary { background: var(--accent-blue); color: var(--text-main); width: auto; padding: 12px 28px; box-shadow: none; border-radius: 30px; text-decoration: none; display: inline-block; font-weight: 600; }
+        .hero-banner .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.15); }
+        
+        .hero-moon-large { font-size: 100px; animation: breathe 4s infinite ease-in-out; position: relative; z-index: 2; line-height: 1; }
+
+        .wave-divider { margin: 40px 0; text-align: center; color: var(--neutral-light); font-size: 24px; }
+
+        .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 40px; }
+        .feature-card {
+            background: var(--white); border-radius: var(--border-radius-lg); padding: 35px 24px;
+            box-shadow: var(--shadow-soft); cursor: pointer; transition: var(--transition-smooth);
+            display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; color: inherit;
+            border: 1px solid var(--neutral-light);
+        }
+        .feature-card:nth-child(1) { animation: floatFade 0.6s ease forwards; }
+        .feature-card:nth-child(2) { animation: floatFade 0.7s ease forwards; }
+        .feature-card:nth-child(3) { animation: floatFade 0.8s ease forwards; }
+        .feature-card:hover { transform: translateY(-6px); box-shadow: 0 8px 30px rgba(0,0,0,0.08); border-color: var(--accent-blue); }
+        .feature-icon { font-size: 48px; margin-bottom: 20px; }
+        .feature-card h3 { font-size: 18px; color: var(--text-main); margin-bottom: 10px; font-weight: 600; }
+        .feature-card p { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+
+        .affirmation-bar {
+            background: var(--accent-soft); border: 1px solid var(--neutral-light);
+            padding: 30px; border-radius: var(--border-radius-lg); box-shadow: var(--shadow-soft);
+            text-align: center; color: var(--text-main); font-size: 20px; font-weight: 500; font-style: italic;
+            animation: floatFade 0.9s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <div class="star-bg"></div>
+    <div class="app-layout">
+        <nav class="sidebar glass-panel">
+            <a href="dashboard.html" class="sidebar-logo">
+                <img src="images/luna-logo.svg" alt="Luna" style="width:44px;height:44px;object-fit:contain;">
+                Luna
+            </a>
+            <div class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item active">🏠 Home</a>
+                <a href="chat.html" class="nav-item">💬 Talk to Luna</a>
+                <a href="tracker.html" class="nav-item">📅 Cycle Tracker</a>
+                <a href="account.html" class="nav-item">⚙️ Settings</a>
+            </div>
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="btn btn-outline" style="border:none; color: var(--text-muted); justify-content: flex-start; padding: 10px;">🚪 Sign out</button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <div class="dashboard-content">
+                <div class="hero-banner">
+                    <div class="hero-banner-text">
+                        <h1>Hey, I'm Luna 🌙</h1>
+                        <p>Your safe space, anytime you need it. I'm here to listen, support, and just exist with you.</p>
+                        <a href="chat.html" class="btn btn-primary">How are you feeling today?</a>
+                    </div>
+                    <div class="hero-moon-large">🌙</div>
+                </div>
+
+                <div class="wave-divider">~ ✧ ~</div>
+
+                <div class="features-grid">
+                    <a href="chat.html" class="feature-card">
+                        <div class="feature-icon">💬</div>
+                        <h3>Talk to Luna</h3>
+                        <p>Share how you're feeling. Luna listens, comforts, and offers gentle care — all in one place.</p>
+                    </a>
+                    <a href="chat.html" class="feature-card">
+                        <div class="feature-icon">🤗</div>
+                        <h3>Comfort & Care</h3>
+                        <p>Bouquets, affirmations, hugs, breathing — Luna brings comfort to you naturally in chat.</p>
+                    </a>
+                    <a href="tracker.html" class="feature-card">
+                        <div class="feature-icon">📅</div>
+                        <h3>Track Your Cycle</h3>
+                        <p>Log your feelings with a soft, gentle calendar built around self-care.</p>
+                    </a>
+                </div>
+
+                <div class="affirmation-bar" id="dailyAffirmation">
+                    "You are allowed to take up space and be exactly who you are."
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast for errors/success -->
+    <div id="toast" class="toast"></div>
+
+    <script src="js/app.js"></script>
+    <script>
+        const affirmations = [
+            '"You are allowed to take up space and be exactly who you are."',
+            '"Your feelings are valid, even the messy ones."',
+            '"Rest is a productive use of your time."',
+            '"You do not have to be perfect to be worthy of love and care."'
+        ];
+        document.getElementById('dailyAffirmation').innerText = affirmations[Math.floor(Math.random() * affirmations.length)];
+    </script>
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luna - Cycle Tracker</title>
+    <link rel="icon" href="images/luna-logo.svg" type="image/svg+xml">
+    <link rel="shortcut icon" href="images/luna-logo.svg" type="image/svg+xml">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <style>
+        .tracker-container { max-width: 950px; margin: 0 auto; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        
+        .calendar-card {
+            background: var(--white); border-radius: var(--border-radius-lg); padding: 35px;
+            box-shadow: var(--shadow-soft); animation: floatFade 0.5s ease forwards;
+            border: 1px solid var(--neutral-light);
+        }
+        
+        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; color: var(--text-main); font-weight: 600; font-size: 20px; }
+        
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; text-align: center; }
+        .cal-day-label { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; }
+        .cal-day {
+            aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; font-size: 15px; cursor: pointer; transition: var(--transition-smooth);
+            background: var(--bg-warm); color: var(--text-main);
+            border: 1px solid transparent; position: relative;
+        }
+        .cal-day:hover { transform: scale(1.15); box-shadow: var(--shadow-glow); z-index: 2; }
+        
+        /* Phase Colors — kept distinct for clarity */
+        .phase-menstrual { background: var(--petal-pink); color: var(--text-main); font-weight: 600; box-shadow: 0 2px 8px rgba(244, 194, 194, 0.35); }
+        .phase-follicular { background: var(--sage-whisper); color: var(--text-main); }
+        .phase-ovulation { background: var(--golden-hour); color: var(--text-main); }
+        .phase-luteal { background: var(--lavender-mist); color: var(--text-main); }
+        .cal-day.active-today::after { content: ''; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; background: var(--text-main); border-radius: 50%; }
+
+        .phase-info-card {
+            background: var(--accent-soft);
+            border-radius: var(--border-radius-lg); padding: 40px; border: 1px solid var(--neutral-light);
+            box-shadow: var(--shadow-soft); animation: floatFade 0.7s ease forwards;
+            display: flex; flex-direction: column; gap: 18px;
+        }
+        .phase-tag { display: inline-block; padding: 8px 16px; background: var(--sage-whisper); border-radius: 20px; font-size: 14px; font-weight: 600; color: var(--text-main); align-self: flex-start; box-shadow: var(--shadow-soft); }
+        .phase-info-card h3 { font-size: 24px; color: var(--text-main); font-weight: 600; }
+        .phase-info-card p { font-size: 15px; color: var(--text-muted); line-height: 1.6; }
+        
+        .symptom-log { margin-top: 20px; background: var(--white); padding: 24px; border-radius: var(--border-radius-md); box-shadow: var(--shadow-soft); }
+        .symptom-log h4 { font-size: 15px; color: var(--text-main); margin-bottom: 16px; font-weight: 600; }
+        .symptoms-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+        .symptom-btn {
+            background: var(--bg-warm); border: 1px solid var(--neutral-light); padding: 10px 18px; border-radius: 25px;
+            font-size: 14px; cursor: pointer; transition: 0.3s; color: var(--text-main);
+        }
+        .symptom-btn.active { background: var(--accent-blue-deep); color: var(--white); border-color: transparent; box-shadow: var(--shadow-glow); }
+        .symptom-btn:hover:not(.active) { background: var(--accent-soft); transform: translateY(-2px); }
+        
+        .prediction-text { margin-top: auto; font-size: 15px; font-style: italic; color: var(--accent-blue-deep); text-align: center; padding-top: 30px; font-weight: 500; }
+
+        .settings-card {
+            background: var(--white); border-radius: var(--border-radius-lg); padding: 30px;
+            box-shadow: var(--shadow-soft); border: 1px solid var(--neutral-light);
+            color: var(--text-main); grid-column: 1 / -1;
+        }
+        .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; text-align: left; }
+        .input-group { display: flex; flex-direction: column; gap: 8px; }
+        .input-group label { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+        .input-group input { padding: 12px; border-radius: 12px; border: 1.5px solid var(--neutral-light); background: var(--bg-warm); font-size: 14px; color: var(--text-main); }
+        .input-group input:focus { border-color: var(--accent-blue-deep); outline: none; box-shadow: 0 0 0 3px rgba(188, 226, 241, 0.3); }
+        .btn-save { background: var(--accent-blue-deep); color: white; border: none; padding: 12px 24px; border-radius: 25px; cursor: pointer; transition: 0.3s; font-weight: 600; margin-top: 10px; box-shadow: var(--shadow-soft); }
+        .btn-save:hover { background: #6DB7D8; transform: translateY(-2px); box-shadow: var(--shadow-glow); }
+    </style>
+</head>
+<body>
+    <div class="star-bg"></div>
+    <div class="app-layout">
+        <nav class="sidebar glass-panel">
+            <a href="dashboard.html" class="sidebar-logo">
+                <img src="images/luna-logo.svg" alt="Luna" style="width:44px;height:44px;object-fit:contain;">
+                Luna
+            </a>
+            <div class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">🏠 Home</a>
+                <a href="chat.html" class="nav-item">💬 Talk to Luna</a>
+                <a href="tracker.html" class="nav-item active">📅 Cycle Tracker</a>
+                <a href="account.html" class="nav-item">⚙️ Settings</a>
+            </div>
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="btn btn-outline" style="border:none; color: var(--text-muted); justify-content: flex-start; padding: 10px;">🚪 Sign out</button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <h1 class="page-title">Cycle Wellness</h1>
+            <p class="page-subtitle">A gentle space to deeply listen to your body's rhythm.</p>
+            
+            <div class="tracker-container">
+                
+                <div class="settings-card">
+                    <h3 style="margin-bottom: 20px; font-size: 18px;">Your Rhythm Settings</h3>
+                    <div class="settings-grid">
+                        <div class="input-group">
+                            <label for="lastPeriod">Last Period Start Date</label>
+                            <input type="date" id="lastPeriod" value="2026-03-01">
+                        </div>
+                        <div class="input-group">
+                            <label for="cycleLength">Average Cycle Length (days)</label>
+                            <input type="number" id="cycleLength" value="28" min="20" max="45">
+                        </div>
+                        <div class="input-group">
+                            <label for="periodLength">Period Duration (days)</label>
+                            <input type="number" id="periodLength" value="5" min="2" max="10">
+                        </div>
+                        <div class="input-group" style="justify-content: flex-end;">
+                            <button class="btn-save" id="saveSettingsBtn">Update My Rhythm</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="calendar-card">
+                    <div class="cal-header">
+                        <span>March</span>
+                        <span style="font-weight: 500; font-size: 16px;">2026</span>
+                    </div>
+                    <div class="cal-grid" id="calGrid">
+                        <!-- JS fills this -->
+                    </div>
+                    
+                    <div style="display:flex; flex-wrap: wrap; gap: 15px; margin-top: 30px; font-size: 13px; color: var(--text-muted); font-weight: 500;">
+                        <span style="display:flex; align-items:center; gap:8px;"><div style="width:14px;height:14px;border-radius:50%;background:var(--petal-pink)"></div> Menstrual</span>
+                        <span style="display:flex; align-items:center; gap:8px;"><div style="width:14px;height:14px;border-radius:50%;background:var(--sage-whisper)"></div> Follicular</span>
+                        <span style="display:flex; align-items:center; gap:8px;"><div style="width:14px;height:14px;border-radius:50%;background:var(--golden-hour)"></div> Ovulation</span>
+                        <span style="display:flex; align-items:center; gap:8px;"><div style="width:14px;height:14px;border-radius:50%;background:var(--lavender-mist)"></div> Luteal</span>
+                    </div>
+                </div>
+
+                <div class="phase-info-card">
+                    <span class="phase-tag" id="phaseTag">—</span>
+                    <h3 id="phaseTitle">Set your start date above ✨</h3>
+                    <p id="phaseDesc">Enter the first day of your last period and tap "Update My Rhythm" to see your cycle mapped out.</p>
+                    
+                    <div class="symptom-log">
+                        <h4>Log how you feel today:</h4>
+                        <div class="symptoms-grid">
+                            <button class="symptom-btn" onclick="this.classList.toggle('active')">😌 Calm</button>
+                            <button class="symptom-btn" onclick="this.classList.toggle('active')">😴 Sleepy</button>
+                            <button class="symptom-btn" onclick="this.classList.toggle('active')">🥺 Sensitive</button>
+                            <button class="symptom-btn" onclick="this.classList.toggle('active')">🩹 Cramps</button>
+                            <button class="symptom-btn" onclick="this.classList.toggle('active')">✨ Energetic</button>
+                            <button class="symptom-btn" onclick="this.classList.toggle('active')">🍫 Cravings</button>
+                        </div>
+                    </div>
+
+                    <div class="prediction-text" id="predictionText"></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast for errors/success -->
+    <div id="toast" class="toast"></div>
+
+    <script src="js/app.js"></script>
+    <script>
+        const calGrid = document.getElementById('calGrid');
+        const monthSpan = document.querySelector('.cal-header span:first-child');
+        const yearSpan = document.querySelector('.cal-header span:last-child');
+
+        // ─── Phase metadata ───
+        const phaseInfo = {
+            menstrual: {
+                tag: 'Menstrual Phase',
+                title: 'Rest & Renewal 🌙',
+                desc: 'Your body is shedding its lining. It\'s natural to feel lower energy. Honour the need to rest, stay warm, and be gentle with yourself. Light movement like stretching can help with cramps.',
+                tagBg: 'var(--petal-pink)'
+            },
+            follicular: {
+                tag: 'Follicular Phase',
+                title: 'Springtime Energy 🌸',
+                desc: 'Estrogen is gently rising. You might feel more energetic, creative, and open to trying new things. A wonderful time to set intentions and take on new projects.',
+                tagBg: 'var(--sage-whisper)'
+            },
+            ovulation: {
+                tag: 'Ovulation Phase',
+                title: 'Peak Radiance ☀️',
+                desc: 'You\'re at your most fertile and often most confident. Energy and sociability tend to peak. Great time for important conversations and high-intensity workouts.',
+                tagBg: 'var(--golden-hour)'
+            },
+            luteal: {
+                tag: 'Luteal Phase',
+                title: 'Winding Down 🍂',
+                desc: 'Progesterone rises and energy may start to dip. You might crave comfort foods and feel more introspective. Focus on nourishing meals, cozy routines, and self-care.',
+                tagBg: 'var(--lavender-mist)'
+            }
+        };
+
+        // ─── Settings (defaults) ───
+        const settings = {
+            lastPeriod: '',
+            cycleLength: 28,
+            periodLength: 5
+        };
+
+        // ─── Load saved settings from localStorage on page load ───
+        document.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('luna_cycle_settings');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    settings.lastPeriod = parsed.lastPeriod || '';
+                    settings.cycleLength = parsed.cycleLength || 28;
+                    settings.periodLength = parsed.periodLength || 5;
+                } catch(e) { /* use defaults */ }
+            }
+
+            // Populate the input fields
+            if (settings.lastPeriod) {
+                document.getElementById('lastPeriod').value = settings.lastPeriod;
+            } else {
+                document.getElementById('lastPeriod').value = '';
+            }
+            document.getElementById('cycleLength').value = settings.cycleLength;
+            document.getElementById('periodLength').value = settings.periodLength;
+
+            renderCalendar();
+            updatePhaseCard();
+        });
+
+        // ─── Save button ───
+        document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+            const dateVal = document.getElementById('lastPeriod').value;
+            const cycleVal = parseInt(document.getElementById('cycleLength').value);
+            const periodVal = parseInt(document.getElementById('periodLength').value);
+
+            if (!dateVal) {
+                if (typeof showToast === 'function') showToast('Please select your last period start date', true);
+                return;
+            }
+            if (isNaN(cycleVal) || cycleVal < 20 || cycleVal > 45) {
+                if (typeof showToast === 'function') showToast('Cycle length must be between 20 and 45 days', true);
+                return;
+            }
+            if (isNaN(periodVal) || periodVal < 2 || periodVal > 10) {
+                if (typeof showToast === 'function') showToast('Period duration must be between 2 and 10 days', true);
+                return;
+            }
+
+            settings.lastPeriod = dateVal;
+            settings.cycleLength = cycleVal;
+            settings.periodLength = periodVal;
+
+            // Save to localStorage
+            localStorage.setItem('luna_cycle_settings', JSON.stringify({
+                lastPeriod: settings.lastPeriod,
+                cycleLength: settings.cycleLength,
+                periodLength: settings.periodLength
+            }));
+
+            renderCalendar();
+            updatePhaseCard();
+            if (typeof showToast === 'function') showToast('Rhythm updated! ✨', false);
+        });
+
+        // ─── Get the phase name for a given day-in-cycle ───
+        function getPhaseName(dayInCycle) {
+            if (dayInCycle < settings.periodLength) return 'menstrual';
+            if (dayInCycle < settings.periodLength + 6) return 'follicular';
+            if (dayInCycle < settings.periodLength + 6 + 3) return 'ovulation';
+            return 'luteal';
+        }
+
+        // ─── Update the right-side phase info card based on today ───
+        function updatePhaseCard() {
+            const tag = document.getElementById('phaseTag');
+            const title = document.getElementById('phaseTitle');
+            const desc = document.getElementById('phaseDesc');
+            const prediction = document.getElementById('predictionText');
+
+            if (!settings.lastPeriod) {
+                tag.textContent = '—';
+                tag.style.background = 'var(--sage-whisper)';
+                title.textContent = 'Set your start date above ✨';
+                desc.textContent = 'Enter the first day of your last period and tap "Update My Rhythm" to see your cycle mapped out.';
+                prediction.textContent = '';
+                return;
+            }
+
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            const lastPeriodDate = new Date(settings.lastPeriod + 'T00:00:00');
+            const diffDays = Math.round((today - lastPeriodDate) / (1000 * 60 * 60 * 24));
+
+            if (diffDays < 0) {
+                tag.textContent = 'Upcoming';
+                tag.style.background = 'var(--sage-whisper)';
+                title.textContent = 'Your cycle hasn\'t started yet 🌱';
+                desc.textContent = 'The start date you entered is in the future. The calendar will begin tracking from that date.';
+                prediction.textContent = `"Your cycle will begin on ${formatDate(lastPeriodDate)} 🌙"`;
+                return;
+            }
+
+            const dayInCycle = diffDays % settings.cycleLength;
+            const phaseName = getPhaseName(dayInCycle);
+            const info = phaseInfo[phaseName];
+
+            tag.textContent = info.tag;
+            tag.style.background = info.tagBg;
+            title.textContent = info.title;
+            desc.textContent = info.desc;
+
+            // Calculate next period start date
+            const cyclesSoFar = Math.floor(diffDays / settings.cycleLength);
+            const nextPeriodDate = new Date(lastPeriodDate);
+            nextPeriodDate.setDate(nextPeriodDate.getDate() + (cyclesSoFar + 1) * settings.cycleLength);
+            prediction.textContent = `"Your next cycle may start around ${formatDate(nextPeriodDate)} 🌙"`;
+        }
+
+        // ─── Format a date nicely ───
+        function formatDate(d) {
+            const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+            return `${months[d.getMonth()]} ${d.getDate()}`;
+        }
+
+        // ─── Render the calendar grid ───
+        function renderCalendar() {
+            calGrid.innerHTML = '';
+            const days = ['S','M','T','W','T','F','S'];
+            days.forEach(d => {
+                const el = document.createElement('div');
+                el.className = 'cal-day-label';
+                el.innerText = d;
+                calGrid.appendChild(el);
+            });
+
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = today.getMonth();
+
+            const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+            monthSpan.innerText = monthNames[month];
+            yearSpan.innerText = year;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            // Blank cells for days before the 1st
+            for (let i = 0; i < firstDay; i++) {
+                calGrid.appendChild(document.createElement('div'));
+            }
+
+            const lastPeriodDate = settings.lastPeriod ? new Date(settings.lastPeriod + 'T00:00:00') : null;
+
+            for (let i = 1; i <= daysInMonth; i++) {
+                const el = document.createElement('div');
+                el.className = 'cal-day';
+                el.innerText = i;
+
+                // Only colour if we have a valid start date
+                if (lastPeriodDate) {
+                    const currentDate = new Date(year, month, i, 0, 0, 0);
+                    const diffDays = Math.round((currentDate - lastPeriodDate) / (1000 * 60 * 60 * 24));
+
+                    if (diffDays >= 0) {
+                        const dayInCycle = diffDays % settings.cycleLength;
+                        const phase = getPhaseName(dayInCycle);
+                        el.classList.add('phase-' + phase);
+                    }
+                }
+
+                if (i === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                    el.classList.add('active-today');
+                }
+
+                // Click to highlight
+                el.onclick = function() {
+                    document.querySelectorAll('.cal-day').forEach(d => d.style.border = '1px solid transparent');
+                    this.style.border = '2px solid var(--deep-luna)';
+                };
+
+                calGrid.appendChild(el);
+            }
+        }
+    </script>
+</body>
+</html>
